@@ -122,7 +122,9 @@ android {
             etiquetaApp: nemeusViejo ? 'Nemeus 1.7' : '@string/app_name',
             esquemaApp: nemeusViejo ? 'gymtrackerapp' : 'nemeus',
             esquemaDev: nemeusViejo ? 'exp+gym-tracker-app' : 'exp+nemeus',
-            paqueteViejo: paqueteViejo,
+            // El identificador anterior solo se incorpora al APK puente, nunca a Nemeus 2.0.0.
+            paqueteViejo: nemeusViejo ? paqueteViejo : '',
+            autoridadPuente: nemeusViejo ? 'com.nocheconfy.nemeus.puente-viejo' : 'com.nocheconfy.nemeus.puente',
         ]
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""

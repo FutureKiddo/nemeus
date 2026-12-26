@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   abrirApp,
   abrirFichaApp,
+  abrirFichaVieja,
   avisarMudado,
   confirmarRecibido,
   descartarRecibido,
@@ -26,7 +27,6 @@ import { NOMBRE_BASE } from '@/utils/appInfo';
 import {
   AJUSTES_QUE_NO_VIAJAN,
   PAQUETE_NUEVO,
-  PAQUETE_VIEJO,
   decidirPuerta,
   explicarError,
   leerManifiesto,
@@ -101,7 +101,7 @@ function YaMudado({ onVolver }: { onVolver: () => void }) {
       {nuevaEsta ? (
         <>
           <Boton icono="arrow-forward" texto="Abrir Nemeus" onPress={() => abrirApp(PAQUETE_NUEVO)} />
-          <Boton icono="trash-outline" texto="Desinstalar esta app" secundario onPress={() => abrirFichaApp(PAQUETE_VIEJO)} />
+          <Boton icono="trash-outline" texto="Desinstalar esta app" secundario onPress={() => abrirFichaVieja()} />
         </>
       ) : (
         <>
@@ -182,7 +182,7 @@ function TraerDatos({ actualizarVieja, onRecalcular, onEntrar }: { actualizarVie
       // La vieja deja de sincronizar desde ya. Si no contesta (la desinstaló), no pasa nada.
       await avisarMudado().catch(() => false);
       setCuentas(resumen(manifiesto));
-      setPasos(pasosTrasMudanza(ajustes, estaInstalada(PAQUETE_VIEJO)));
+      setPasos(pasosTrasMudanza(ajustes, (viejaNativa()?.instalada ?? false)));
       setFase('hecho');
     } catch (err) {
       await descartarRecibido().catch(() => {});
@@ -195,7 +195,7 @@ function TraerDatos({ actualizarVieja, onRecalcular, onEntrar }: { actualizarVie
     if (p === 'avisos') Notifications.requestPermissionsAsync().catch(() => {});
     else if (p === 'noMolestar') openDndAccessSettings();
     else if (p === 'widget') requestPinWidget();
-    else if (p === 'desinstalar') abrirFichaApp(PAQUETE_VIEJO);
+    else if (p === 'desinstalar') abrirFichaVieja();
     setHechos((h) => new Set(h).add(p));
   };
 

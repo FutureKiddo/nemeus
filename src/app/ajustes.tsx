@@ -37,8 +37,7 @@ import { exportSetsCsv } from '@/utils/exportCsv';
 import { exportDataReport } from '@/utils/exportReport';
 import { applyPickedBackup, pickBackupFile } from '@/utils/restoreBackup';
 import { ES_PUENTE, versionApp } from '@/utils/appInfo';
-import { PAQUETE_VIEJO } from '@/utils/puenteCore';
-import { abrirFichaApp, estaInstalada } from '../../modules/gym-widget/puente';
+import { abrirFichaApp, abrirFichaVieja, estaInstalada, viejaNativa } from '../../modules/gym-widget/puente';
 
 function formatRest(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -367,7 +366,7 @@ export default function AjustesScreen() {
             </>
           )}
 
-          {isAndroid && !ES_PUENTE && estaInstalada(PAQUETE_VIEJO) && (
+          {isAndroid && !ES_PUENTE && (viejaNativa()?.instalada ?? false) && (
             <>
               <SectionTitle>Mudanza</SectionTitle>
               <View style={[styles.card, theme.tarjeta]}>
@@ -375,7 +374,7 @@ export default function AjustesScreen() {
                   icon="trash-outline"
                   title="Desinstalar la app vieja"
                   subtitle="Nemeus 1.7 sigue en el móvil. Si ya están aquí tus entrenos, puedes quitarla."
-                  onPress={() => abrirFichaApp(PAQUETE_VIEJO)}
+                  onPress={() => abrirFichaVieja()}
                 />
               </View>
             </>

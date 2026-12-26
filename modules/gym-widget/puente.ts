@@ -25,6 +25,7 @@ interface PuenteNative {
   marcarSaltado(): boolean;
   abrirApp(paquete: string): boolean;
   abrirFicha(paquete: string): boolean;
+  abrirFichaVieja(): boolean;
   versionAndroid(): number;
 }
 
@@ -105,6 +106,15 @@ export function abrirApp(paquete: string): boolean {
 export function abrirFichaApp(paquete: string): boolean {
   try {
     return native?.abrirFicha(paquete) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Abre los ajustes de la app anterior sin incluir su identificador en la app nueva. */
+export function abrirFichaVieja(): boolean {
+  try {
+    return native?.abrirFichaVieja() ?? false;
   } catch {
     return false;
   }

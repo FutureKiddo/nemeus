@@ -4,16 +4,21 @@
   <!-- Mudanza de paquete: cada Nemeus tiene que «ver» a la otra (Android 11+ esconde las demás apps).
        El placeholder paqueteViejo lo pone android/app/build.gradle (el paquete de antes, en base64). -->
   <queries>
-    <package android:name="${paqueteViejo}" />
     <package android:name="com.nocheconfy.nemeus" />
-    <!-- Elysium dibuja los widgets de la familia: sin esto Android 11+ puede no entregarle los datos. -->
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data android:scheme="gymtrackerapp" />
+    </intent>
+    <provider android:authorities="com.nocheconfy.nemeus.puente-viejo" />
     <package android:name="com.nocheconfy.elysium" />
   </queries>
   <application>
+    <!-- El paquete anterior solo se incluye en el APK puente. -->
+    <meta-data android:name="com.nocheconfy.nemeus.paqueteViejo" android:value="${paqueteViejo}" />
     <!-- Puente de datos entre la Nemeus vieja y la nueva: comprueba la firma en cada llamada (PuenteProvider.kt). -->
     <provider
       android:name="expo.modules.gymwidget.PuenteProvider"
-      android:authorities="${applicationId}.puente"
+      android:authorities="${autoridadPuente}"
       android:exported="true"
       android:grantUriPermissions="false" />
     <!-- Elysium pide los datos de «Hoy toca» o manda órdenes; solo se le hace caso a él (ReceptorElysium.kt). -->

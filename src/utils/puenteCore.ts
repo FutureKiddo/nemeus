@@ -13,7 +13,6 @@
  * El paquete de antes. Va en base64 para que no se lea tal cual en el código publicado (es el principio
  * de un correo); el mismo texto está en android/app/build.gradle y en PuenteProvider.kt.
  */
-export const PAQUETE_VIEJO = atob('Y29tLmRhaWxhbm1hbnJpcXVlLmd5bXRyYWNrZXI=');
 export const PAQUETE_NUEVO = 'com.nocheconfy.nemeus';
 /** El nombre de la base en cada app (expo-sqlite, carpeta SQLite de la app). */
 export const BASE_NUEVA = 'nemeus.db';

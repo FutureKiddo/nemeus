@@ -27,12 +27,8 @@ import java.io.File
  */
 class PuenteProvider : ContentProvider() {
   companion object {
-    /**
-     * El paquete de antes. Va en base64 para que no se lea tal cual en el código publicado (es el
-     * principio de un correo); el mismo texto está en android/app/build.gradle y en src/utils/puenteCore.ts.
-     */
-    val PAQUETE_VIEJO: String =
-      String(android.util.Base64.decode("Y29tLmRhaWxhbm1hbnJpcXVlLmd5bXRyYWNrZXI=", android.util.Base64.DEFAULT), Charsets.UTF_8)
+    const val META_PAQUETE_VIEJO = "com.nocheconfy.nemeus.paqueteViejo"
+    const val AUTORIDAD_PUENTE_VIEJO = "com.nocheconfy.nemeus.puente-viejo"
     const val PAQUETE_NUEVO = "com.nocheconfy.nemeus"
     const val PREFS = "nemeus_puente"
     const val MUDADO_A = "mudadoA"
@@ -43,7 +39,15 @@ class PuenteProvider : ContentProvider() {
     const val BASE_NUEVA = "nemeus.db"
     const val BASE_VIEJA = "gymtracker.db"
 
-    fun autoridad(paquete: String) = "$paquete.puente"
+    @Suppress("DEPRECATION")
+    fun paqueteViejo(context: Context): String? = try {
+      context.packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+        .metaData?.getString(META_PAQUETE_VIEJO)?.takeIf { it.isNotBlank() }
+    } catch (_: Exception) {
+      null
+    }
+
+    fun esPuente(context: Context) = paqueteViejo(context) == context.packageName
 
     fun carpetaBases(context: Context) = File(context.filesDir, "SQLite")
 
@@ -54,7 +58,7 @@ class PuenteProvider : ContentProvider() {
      * llegara a tener un nemeus.db vacío, no se mandaría ese en lugar de sus datos.
      */
     fun baseDe(context: Context): File? {
-      val nombre = if (context.packageName == PAQUETE_VIEJO) BASE_VIEJA else BASE_NUEVA
+      val nombre = if (esPuente(context)) BASE_VIEJA else BASE_NUEVA
       return File(carpetaBases(context), nombre).takeIf { it.isFile && it.length() > 0 }
     }
 

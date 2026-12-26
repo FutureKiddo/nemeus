@@ -26,6 +26,7 @@ const leer = (ruta) => readFileSync(ruta, 'utf8');
 
 const p = await cargar('src/utils/puenteCore.ts');
 const claves = await cargar('src/utils/clavesRenombradas.ts');
+const paqueteViejoEjemplo = 'com.example.legacy';
 
 let bien = 0;
 function prueba(nombre, fn) {
@@ -35,7 +36,7 @@ function prueba(nombre, fn) {
 }
 
 const nueva = { paquete: p.PAQUETE_NUEVO, version: '2.0.0', esPuente: false, mudadoA: null, entrenos: 0, saltado: false };
-const puente = { paquete: p.PAQUETE_VIEJO, version: '1.7.2', esPuente: true, mudadoA: null, entrenos: 0, saltado: false };
+const puente = { paquete: paqueteViejoEjemplo, version: '1.7.2', esPuente: true, mudadoA: null, entrenos: 0, saltado: false };
 const viejaConPuente = { instalada: true, version: '1.7.2', puente: true };
 const viejaSinPuente = { instalada: true, version: '1.6.1', puente: false };
 const sinVieja = { instalada: false, version: null, puente: false };
@@ -60,7 +61,7 @@ prueba('el puente viejo funciona normal hasta que se muda; luego se bloquea', ()
 
 const manifiesto = {
   puente: 1,
-  paquete: p.PAQUETE_VIEJO,
+  paquete: paqueteViejoEjemplo,
   version: '1.7.2',
   base: { nombre: 'gymtracker.db', bytes: 1_204_224, tablas: { workouts: 64, sets: 1204, body_weight: 31, progress_photos: 9, app_settings: 40, __user_version: 19 } },
   fotos: [
@@ -129,7 +130,7 @@ prueba('copias automáticas: las nuevas y las de antes', () => {
 });
 prueba('errores de lo nativo en una frase', () => {
   assert.match(p.explicarError(new Error('Solo una app con la misma firma')), /misma descarga/);
-  assert.match(p.explicarError(new Error(`Failed to find provider info for ${p.PAQUETE_VIEJO}.puente`)), /no contesta/);
+  assert.match(p.explicarError(new Error(`Failed to find provider info for ${paqueteViejoEjemplo}.puente`)), /no contesta/);
   assert.match(p.explicarError(new Error('Nemeus ya tiene entrenos: no se traen encima.')), /ya tiene entrenos/);
   assert.equal(p.explicarError(new Error('')), 'No se ha podido traer.');
 });
@@ -173,18 +174,20 @@ function base64De(texto, patron, donde) {
   assert.ok(m, `no está el paquete viejo en base64 en ${donde}`);
   return Buffer.from(m[1], 'base64').toString('utf8');
 }
-prueba('el paquete viejo, el mismo en base64 en TypeScript, Kotlin y Gradle', () => {
-  assert.match(p.PAQUETE_VIEJO, /^com\.[a-z]+\.gymtracker$/);
-  assert.match(leer('src/utils/puenteCore.ts'), /export const PAQUETE_VIEJO = atob\('[A-Za-z0-9+/=]+'\);/);
-  assert.equal(base64De(kt, /val PAQUETE_VIEJO: String =\s*String\(android\.util\.Base64\.decode\("([A-Za-z0-9+/=]+)", android\.util\.Base64\.DEFAULT\), Charsets\.UTF_8\)/, 'PuenteProvider.kt'), p.PAQUETE_VIEJO);
-  assert.equal(base64De(gradle, /def paqueteViejo = new String\('([A-Za-z0-9+/=]+)'\.decodeBase64\(\), 'UTF-8'\)/, 'build.gradle'), p.PAQUETE_VIEJO);
+const paqueteViejo = base64De(gradle, /def paqueteViejo = new String\('([A-Za-z0-9+/=]+)'\.decodeBase64\(\), 'UTF-8'\)/, 'build.gradle');
+prueba('el identificador antiguo solo se suministra al APK puente', () => {
+  assert.match(paqueteViejo, /^com\.[a-z]+\.gymtracker$/);
+  assert.match(gradle, /paqueteViejo: nemeusViejo \? paqueteViejo : ''/);
+  assert.ok(!leer('src/utils/puenteCore.ts').includes('PAQUETE_VIEJO'));
+  assert.ok(!kt.includes('PAQUETE_VIEJO:'));
+  assert.ok(manifiestoModulo.includes('android:authorities="com.nocheconfy.nemeus.puente-viejo"'));
 });
 prueba('paquetes y nombres de base iguales en Kotlin y en TypeScript', () => {
   assert.ok(kt.includes(`PAQUETE_NUEVO = "${p.PAQUETE_NUEVO}"`));
   assert.ok(kt.includes(`BASE_NUEVA = "${p.BASE_NUEVA}"`));
   assert.ok(kt.includes(`BASE_VIEJA = "${p.BASE_VIEJA}"`));
   // Cada app sirve SU base, elegida por su paquete (no la primera que encuentre).
-  assert.match(kt, /if \(context\.packageName == PAQUETE_VIEJO\) BASE_VIEJA else BASE_NUEVA/);
+  assert.match(kt, /if \(esPuente\(context\)\) BASE_VIEJA else BASE_NUEVA/);
   assert.match(ktModulo, /PuenteProvider\.BASE_NUEVA \+ "\.puente"/);
 });
 prueba('el proveedor comprueba la firma en cada entrada y solo deja leer', () => {
@@ -208,7 +211,7 @@ prueba('Gradle: por defecto la nueva, con -PnemeusViejo el puente 1.7.2 con las 
   assert.match(gradle, /applicationId paqueteApp/);
   assert.match(gradle, /versionName nemeusViejo \? "1\.7\.2" : "2\.0\.0"/);
   assert.match(gradle, /versionCode nemeusViejo \? 14 : 15/);
-  assert.match(gradle, /paqueteViejo: paqueteViejo,/);
+  assert.match(gradle, /paqueteViejo: nemeusViejo \? paqueteViejo : ''/);
   assert.ok(!/srcDirs/.test(gradle), 'ya no hay una carpeta de código por app');
   for (const clase of ['MainActivity', 'MainApplication'])
     assert.match(leer(`android/app/src/main/java/com/nocheconfy/nemeus/${clase}.kt`), /^package com\.nocheconfy\.nemeus$/m);
@@ -246,8 +249,9 @@ prueba('app.json, el manifiesto y el proveedor con los nombres nuevos', () => {
   assert.ok(/esquemaDev: nemeusViejo \? 'exp\+gym-tracker-app' : 'exp\+nemeus'/.test(gradle));
   const manifiestoApp = leer('android/app/src/main/AndroidManifest.xml');
   assert.ok(manifiestoApp.includes('android:scheme="${esquemaApp}"') && manifiestoApp.includes('android:scheme="${esquemaDev}"'));
-  assert.match(manifiestoModulo, /android:authorities="\$\{applicationId\}\.puente"/);
-  assert.ok(manifiestoModulo.includes('<package android:name="${paqueteViejo}" />'), 'la nueva ve al puente');
+  assert.match(manifiestoModulo, /android:authorities="\$\{autoridadPuente\}"/);
+  assert.ok(manifiestoModulo.includes('<provider android:authorities="com.nocheconfy.nemeus.puente-viejo" />'), 'la nueva localiza el puente sin su package id');
+  assert.ok(manifiestoModulo.includes('<data android:scheme="gymtrackerapp" />'), 'la nueva localiza la instalación antigua por su enlace');
   assert.match(manifiestoModulo, new RegExp(`<package android:name="${p.PAQUETE_NUEVO.replace(/\./g, '\\.')}"`));
   assert.ok(!leer('android/app/src/main/AndroidManifest.xml').includes('gymtrackerapp'));
   assert.match(JSON.parse(leer('modules/gym-widget/expo-module.config.json')).android.modules.join(','), /PuenteModule/);
@@ -275,7 +279,7 @@ function archivosPublicables() {
   }
 }
 prueba('el nombre del paquete viejo no se lee en ningún archivo publicado', () => {
-  const nombre = p.PAQUETE_VIEJO.split('.')[1]; // el principio del correo: no se escribe en claro ni aquí
+  const nombre = paqueteViejo.split('.')[1]; // solo aparece en el APK puente, no en la fuente que lleva la 2.0
   const archivos = archivosPublicables();
   assert.ok(archivos.length > 100 && archivos.includes('android/app/build.gradle'), 'no se ha encontrado el proyecto');
   const conNombre = archivos.filter((r) => readFileSync(r).toString('latin1').toLowerCase().includes(nombre));

@@ -31,6 +31,16 @@ class PuenteModule : Module() {
   private fun baseRecibida(ctx: Context) = File(PuenteProvider.carpetaBases(ctx), PuenteProvider.BASE_NUEVA + ".puente")
   private fun fotosRecibidas(ctx: Context) = File(ctx.filesDir, "progreso.puente")
 
+  @Suppress("DEPRECATION")
+  private fun paqueteViejo(ctx: Context): String? {
+    val proveedor = ctx.packageManager.resolveContentProvider(PuenteProvider.AUTORIDAD_PUENTE_VIEJO, 0)
+    if (proveedor != null) return proveedor.packageName
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("gymtrackerapp://nemeus"))
+    return ctx.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+      .firstOrNull { it.activityInfo?.packageName != ctx.packageName }
+      ?.activityInfo?.packageName
+  }
+
   private fun versionDe(ctx: Context, paquete: String): String? = try {
     ctx.packageManager.getPackageInfo(paquete, 0).versionName ?: ""
   } catch (e: PackageManager.NameNotFoundException) {
@@ -60,7 +70,7 @@ class PuenteModule : Module() {
       mapOf(
         "paquete" to ctx.packageName,
         "version" to (versionDe(ctx, ctx.packageName) ?: ""),
-        "esPuente" to (ctx.packageName == PuenteProvider.PAQUETE_VIEJO),
+        "esPuente" to PuenteProvider.esPuente(ctx),
         "mudadoA" to prefs.getString(PuenteProvider.MUDADO_A, null),
         "mudadoEn" to prefs.getLong(PuenteProvider.MUDADO_EN, 0L).toDouble(),
         "hayBase" to (PuenteProvider.baseDe(ctx) != null),
@@ -90,12 +100,13 @@ class PuenteModule : Module() {
       true
     }
 
-    /** La app vieja: si está, su versión y si lleva el puente (la 1.7.2 o posterior). */
+    /** Encuentra la app anterior sin llevar su identificador dentro de Nemeus 2.0. */
     Function("viejo") {
       val ctx = contexto
-      val version = versionDe(ctx, PuenteProvider.PAQUETE_VIEJO)
-      val proveedor = if (version == null) null else ctx.packageManager.resolveContentProvider(PuenteProvider.autoridad(PuenteProvider.PAQUETE_VIEJO), 0)
-      mapOf("instalada" to (version != null), "version" to version, "puente" to (proveedor != null))
+      val proveedor = ctx.packageManager.resolveContentProvider(PuenteProvider.AUTORIDAD_PUENTE_VIEJO, 0)
+      val paquete = proveedor?.packageName ?: paqueteViejo(ctx)
+      val version = paquete?.let { versionDe(ctx, it) }
+      mapOf("instalada" to (version != null), "version" to version, "puente" to (proveedor != null && proveedor.packageName == paquete))
     }
 
     /**
@@ -105,7 +116,7 @@ class PuenteModule : Module() {
     AsyncFunction("recibir") {
       val ctx = contexto
       if (entrenosEn(baseNueva(ctx)) > 0L) throw IllegalStateException("Nemeus ya tiene entrenos: no se traen encima.")
-      val base = Uri.parse("content://" + PuenteProvider.autoridad(PuenteProvider.PAQUETE_VIEJO))
+      val base = Uri.parse("content://" + PuenteProvider.AUTORIDAD_PUENTE_VIEJO)
       val respuesta = ctx.contentResolver.call(base, "preparar", null, null)
         ?: throw IllegalStateException("La app vieja no contesta. Ábrela una vez y vuelve a probar.")
       val manifiesto = JSONObject(respuesta.getString("manifiesto") ?: "{}")
@@ -172,7 +183,7 @@ class PuenteModule : Module() {
     /** Avisa a la vieja de que ya está todo aquí (deja de sincronizar y enseña «Ya usas Nemeus»). */
     AsyncFunction("avisarMudado") {
       val ctx = contexto
-      val base = Uri.parse("content://" + PuenteProvider.autoridad(PuenteProvider.PAQUETE_VIEJO))
+      val base = Uri.parse("content://" + PuenteProvider.AUTORIDAD_PUENTE_VIEJO)
       ctx.contentResolver.call(base, "mudado", ctx.packageName, null)?.getBoolean("ok") ?: false
     }
 
@@ -187,6 +198,16 @@ class PuenteModule : Module() {
     /** La ficha de una app en Ajustes del sistema (con su botón Desinstalar). No pide permisos. */
     Function("abrirFicha") { paquete: String ->
       val ctx = contexto
+      val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$paquete"))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(intent)
+      true
+    }
+
+    /** Abre los ajustes de la app anterior si está instalada. */
+    Function("abrirFichaVieja") {
+      val ctx = contexto
+      val paquete = paqueteViejo(ctx) ?: return@Function false
       val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$paquete"))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       ctx.startActivity(intent)
