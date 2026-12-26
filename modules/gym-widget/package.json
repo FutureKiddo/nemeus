@@ -1,0 +1,7 @@
+{
+  "name": "gym-widget",
+  "version": "1.0.0",
+  "description": "Widget «Entrenamiento de hoy» para la pantalla de inicio de Android",
+  "main": "index.ts",
+  "private": true
+}

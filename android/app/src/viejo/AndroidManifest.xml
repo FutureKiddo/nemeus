@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo el puente (compilado con -PnemeusViejo; ver android/app/build.gradle) se mezcla con esto.
+  La app de antes se abría por <paquete viejo>/<paquete viejo>.MainActivity. Las clases ahora están en
+  com.nocheconfy.nemeus, así que ese componente sigue existiendo como alias: el icono del lanzador es el
+  mismo y el acceso de la pantalla de inicio y el icono de Mercurio no se pierden al actualizar.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <application>
+    <!-- La actividad de verdad deja de salir en el lanzador: sale el alias (si no, habría dos iconos). -->
+    <activity android:name=".MainActivity" tools:node="merge">
+      <intent-filter tools:node="remove">
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity-alias
+      android:name="${applicationId}.MainActivity"
+      android:targetActivity="com.nocheconfy.nemeus.MainActivity"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

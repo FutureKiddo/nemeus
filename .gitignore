@@ -1,0 +1,61 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Downloaded signing credentials (eas credentials:configure-build / eas credentials -p android)
+credentials.json
+credentials/
+
+# Metro
+.metro-health-check*
+
+# debug
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+# android/ sí se sube (iconos, firma y el puente están hechos a mano), menos lo generado y la llave
+android/build/
+android/app/build/
+android/.gradle/
+android/.kotlin/
+android/app/.cxx/
+android/local.properties
+android/app/release.keystore
+*.keystore
+
+# Salidas de compilación de los módulos nativos locales
+modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/android/.cxx/

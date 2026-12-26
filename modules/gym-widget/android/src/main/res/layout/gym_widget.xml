@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Entrenamiento de hoy», estilo «Mercurio» (igual que los widgets de Apolus y Glaux): cristal oscuro con filo
+     de plata; arriba qué toca y la racha, a la derecha las series hechas como anillo con la pesa cromada; abajo la
+     rutina, cuántas series y la siguiente. Vale de 2×2 a 4×2. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/gym_widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/w_cristal"
+  android:padding="16dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+
+      <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+          android:id="@+id/gym_widget_label"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:fontFamily="sans-serif"
+          android:letterSpacing="0.06"
+          android:maxLines="1"
+          android:text="HOY"
+          android:textColor="#8C8E96"
+          android:textSize="11sp"
+          android:textStyle="bold" />
+
+        <TextView
+          android:id="@+id/gym_widget_streak"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="4dp"
+          android:drawableStart="@drawable/gym_widget_flame"
+          android:drawablePadding="3dp"
+          android:fontFamily="sans-serif"
+          android:gravity="center_vertical"
+          android:text=""
+          android:textColor="#E2E4EA"
+          android:textSize="12sp"
+          android:textStyle="bold"
+          android:visibility="gone" />
+      </LinearLayout>
+
+      <FrameLayout
+        android:layout_width="60dp"
+        android:layout_height="60dp">
+
+        <ProgressBar
+          android:id="@+id/gym_widget_progress"
+          style="@android:style/Widget.ProgressBar.Horizontal"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:indeterminate="false"
+          android:max="1"
+          android:progress="0"
+          android:progressDrawable="@drawable/gym_widget_anillo" />
+
+        <ImageView
+          android:layout_width="28dp"
+          android:layout_height="28dp"
+          android:layout_gravity="center"
+          android:contentDescription="@null"
+          android:scaleType="fitCenter"
+          android:src="@drawable/w_pesa" />
+      </FrameLayout>
+    </LinearLayout>
+
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+    <TextView
+      android:id="@+id/gym_widget_title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif"
+      android:maxLines="1"
+      android:text="Nemeus"
+      android:textColor="#E2E4EA"
+      android:textSize="22sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/gym_widget_subtitle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="1dp"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif"
+      android:maxLines="1"
+      android:text="Abre la app una vez para empezar"
+      android:textColor="#8C8E96"
+      android:textSize="13sp" />
+
+    <TextView
+      android:id="@+id/gym_widget_next"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="3dp"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif"
+      android:maxLines="1"
+      android:text="Nemeus"
+      android:textColor="#60626A"
+      android:textSize="12sp" />
+  </LinearLayout>
+</FrameLayout>

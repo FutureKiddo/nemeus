@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gym_widget_name">Entrenamiento de hoy</string>
+  <string name="gym_widget_description">Tu rutina de hoy, las series hechas y el siguiente ejercicio</string>
+</resources>

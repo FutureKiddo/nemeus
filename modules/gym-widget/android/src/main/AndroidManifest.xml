@@ -1,0 +1,40 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- "No molestar" while training: only takes effect once the user grants access in settings. -->
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+  <!-- Mudanza de paquete: cada Nemeus tiene que «ver» a la otra (Android 11+ esconde las demás apps).
+       El placeholder paqueteViejo lo pone android/app/build.gradle (el paquete de antes, en base64). -->
+  <queries>
+    <package android:name="${paqueteViejo}" />
+    <package android:name="com.nocheconfy.nemeus" />
+    <!-- Elysium dibuja los widgets de la familia: sin esto Android 11+ puede no entregarle los datos. -->
+    <package android:name="com.nocheconfy.elysium" />
+  </queries>
+  <application>
+    <!-- Puente de datos entre la Nemeus vieja y la nueva: comprueba la firma en cada llamada (PuenteProvider.kt). -->
+    <provider
+      android:name="expo.modules.gymwidget.PuenteProvider"
+      android:authorities="${applicationId}.puente"
+      android:exported="true"
+      android:grantUriPermissions="false" />
+    <!-- Elysium pide los datos de «Hoy toca» o manda órdenes; solo se le hace caso a él (ReceptorElysium.kt). -->
+    <receiver
+      android:name="expo.modules.gymwidget.ReceptorElysium"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="com.nocheconfy.elysium.PEDIR" />
+        <action android:name="com.nocheconfy.elysium.ORDEN" />
+      </intent-filter>
+    </receiver>
+    <receiver
+      android:name="expo.modules.gymwidget.GymWidgetProvider"
+      android:exported="false"
+      android:label="@string/gym_widget_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/gym_widget_info" />
+    </receiver>
+  </application>
+</manifest>
