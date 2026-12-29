@@ -8,7 +8,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   abrirApp,
-  abrirFichaApp,
   abrirFichaVieja,
   avisarMudado,
   confirmarRecibido,
