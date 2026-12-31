@@ -2,11 +2,18 @@
 
 Página: https://futurekiddo.github.io/nemeus/
 
-![Nemeus](docs/media/01-inicio.webp)
+<p>
+  <img src="docs/media/01-inicio.webp" width="24%" alt="Inicio: la rutina de hoy, la semana y los accesos">
+  <img src="docs/media/03-entreno-en-marcha.webp" width="24%" alt="Entreno en marcha: el ejercicio, la serie y el descanso">
+  <img src="docs/media/04-calendario.webp" width="24%" alt="Calendario con los días entrenados">
+  <img src="docs/media/05-progreso.webp" width="24%" alt="Progreso: semanas seguidas, kilos y récords">
+</p>
 
 Nemeus es la app del gimnasio de la familia Elysium. Te dice qué toca hoy, te lleva serie a serie con el descanso contado y guarda tu progreso: pesos, récords, racha, peso corporal y fotos.
 
 Todo se guarda en el móvil, en una base SQLite local. No necesita cuenta ni internet.
+
+Funciona en Android 7.0 o más nuevo (arm64).
 
 ## Qué tiene
 
@@ -22,6 +29,14 @@ Todo se guarda en el móvil, en una base SQLite local. No necesita cuenta ni int
   - con Tu casa, el ecosistema común: marca «Ir al gym» en Glaux y en Ethia.
 - **Diseños:** Nemeus (por defecto), Suizo, Expresivo, Neón, Bento y Revista, en claro u oscuro.
 
+## Privacidad
+
+- Sin cuenta, sin anuncios y sin analíticas.
+- Tus entrenos, tus fotos y tus ajustes se quedan en el móvil. Las copias que exportas van donde tú elijas.
+- Solo sale algo si conectas Nemeus:
+  - con Elysium en el PC, el resumen de tus entrenos va a tu PC por la Wi-Fi de casa;
+  - con Tu casa, el aviso de «Ir al gym» y ese resumen pasan por el servidor de la casa, y solo los pueden leer los aparatos de tu casa.
+
 ## Desarrollo
 
 Es un proyecto Expo SDK 57 con React Native 0.86, expo-router y expo-sqlite.
@@ -30,7 +45,7 @@ Es un proyecto Expo SDK 57 con React Native 0.86, expo-router y expo-sqlite.
 npm install
 npx expo start --web   # vista previa en el PC con datos de demo
 npx tsc --noEmit       # comprobar tipos
-node scripts/test-eco.mjs
+node scripts/test-eco.mjs      # y test-puente, test-zip, test-elysium y test-fotos
 ```
 
 El APK de Android se compila en local con Gradle (`android/`), solo para arm64. Se firma con la misma clave que la app instalada, así la actualización conserva tus datos.
