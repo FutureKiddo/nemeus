@@ -37,7 +37,7 @@ import { exportSetsCsv } from '@/utils/exportCsv';
 import { exportDataReport } from '@/utils/exportReport';
 import { applyPickedBackup, pickBackupFile } from '@/utils/restoreBackup';
 import { ES_PUENTE, versionApp } from '@/utils/appInfo';
-import { abrirFichaApp, abrirFichaVieja, estaInstalada, viejaNativa } from '../../modules/gym-widget/puente';
+import { abrirFichaVieja, viejaNativa } from '../../modules/gym-widget/puente';
 
 function formatRest(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -385,7 +385,7 @@ export default function AjustesScreen() {
             <ElysiumCard />
           </View>
 
-          <SectionTitle>Tu casa (Glaux, Kosmia)</SectionTitle>
+          <SectionTitle>Tu casa (Glaux, Ethia)</SectionTitle>
           <View style={[styles.card, theme.tarjeta]}>
             <EcoCard />
           </View>

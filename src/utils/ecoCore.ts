@@ -1,9 +1,9 @@
-// The pure half of the Nemeus ↔ «casa» link (the shared Supabase home of Glaux, Kosmia, Elysium…).
+// The pure half of the Nemeus ↔ «casa» link (the shared Supabase home of Glaux, Ethia, Elysium…).
 // No React Native imports here, so it runs (and is tested) in plain Node: see scripts/test-eco.mjs.
 //
 // What Nemeus does in the house (it joins as device type 'nemeus'):
 // - after a finished workout, «habito.hecho» with icono 'gimnasio' to Glaux ('glaux') — and to
-//   Kosmia ('kosmia') once a Kosmia is in the house;
+//   Ethia (still type 'kosmia', see ECO_TIPO_ETHIA) once an Ethia is in the house;
 // - publishes «nemeus.estado» (the same snapshot Elysium gets over the local network).
 // Names since 25/12/2026 (app_estudios/supabase/renombrar.sql): the old ones were 'gym', «gym.estado»,
 // 'lucero' (Glaux) and 'cristal' (Elysium). The SERVER copies every key and event to its old twin
@@ -20,9 +20,15 @@ export const ECO_TIPO = 'nemeus';
 export const ECO_TIPO_VIEJO = 'gym';
 /** The key Nemeus publishes its state under. */
 export const CLAVE_ESTADO = 'nemeus.estado';
+/**
+ * Ethia's device type in the house. Ethia was called Kosmia and the server still knows it as
+ * 'kosmia': eco types are renamed only when the server is (renombrar.sql), and then only this
+ * line changes.
+ */
+export const ECO_TIPO_ETHIA = 'kosmia';
 
 export interface EcoEvento {
-  para: 'glaux' | 'kosmia' | 'elysium' | 'todos';
+  para: 'glaux' | typeof ECO_TIPO_ETHIA | 'elysium' | 'todos';
   tipo: string;
   datos: Record<string, unknown>;
 }
@@ -52,13 +58,13 @@ function restarDias(fecha: string, dias: number): string {
 /**
  * The «habito.hecho» events owed for finished workouts of the last [dias] days that were not sent
  * yet. Returns the events and the dates to remember as sent. Re-sending is harmless anyway: both
- * Glaux and Kosmia treat a second «hecho» for the same day as already done.
+ * Glaux and Ethia treat a second «hecho» for the same day as already done.
  */
 export function eventosDeEntrenos(
   entrenos: EntrenoResumen[],
   yaEnviados: string[],
   hoy: string,
-  hayKosmia: boolean,
+  hayEthia: boolean,
   dias = 3
 ): { eventos: EcoEvento[]; fechas: string[] } {
   const desde = restarDias(hoy, dias - 1);
@@ -74,11 +80,11 @@ export function eventosDeEntrenos(
   for (const fecha of fechas) {
     const minutos = entrenos.find((e) => e.date === fecha && e.status === 'completed')?.durationSeconds;
     eventos.push({ para: 'glaux', tipo: 'habito.hecho', datos: { icono: 'gimnasio', buscar: 'gimnasio', fecha, hecho: true } });
-    if (hayKosmia) {
+    if (hayEthia) {
       const datos: Record<string, unknown> = { icono: 'gimnasio', buscar: 'gimnasio', fecha, hecho: true };
-      // For a «time» habit in Kosmia (e.g. «Gimnasio 60 min») the real minutes are added.
+      // For a «time» habit in Ethia (e.g. «Gimnasio 60 min») the real minutes are added.
       if (minutos && minutos > 0) datos.valor = Math.round(minutos / 60);
-      eventos.push({ para: 'kosmia', tipo: 'habito.hecho', datos });
+      eventos.push({ para: ECO_TIPO_ETHIA, tipo: 'habito.hecho', datos });
     }
   }
   return { eventos, fechas };
@@ -103,7 +109,7 @@ const PARA_NUEVO: Record<string, EcoEvento['para']> = { lucero: 'glaux', cristal
  */
 export function normalizarCola(guardada: unknown): EcoEvento[] {
   if (!Array.isArray(guardada)) return [];
-  const validos = new Set(['glaux', 'kosmia', 'elysium', 'todos']);
+  const validos = new Set<string>(['glaux', ECO_TIPO_ETHIA, 'elysium', 'todos']);
   const cola: EcoEvento[] = [];
   for (const e of guardada) {
     if (!e || typeof e !== 'object') continue;
@@ -120,9 +126,9 @@ export function hayQueCambiarTipo(hola: { tipo?: unknown }): boolean {
   return hola.tipo === ECO_TIPO_VIEJO;
 }
 
-/** Whether the house has a Kosmia, from the eco_aparatos list. */
-export function hayKosmiaEn(aparatos: { tipo?: string }[]): boolean {
-  return aparatos.some((a) => a.tipo === 'kosmia');
+/** Whether the house has an Ethia, from the eco_aparatos list. */
+export function hayEthiaEn(aparatos: { tipo?: string }[]): boolean {
+  return aparatos.some((a) => a.tipo === ECO_TIPO_ETHIA);
 }
 
 /** A message that can be shown as is, from a PostgREST/Supabase error body. */

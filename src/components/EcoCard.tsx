@@ -17,7 +17,7 @@ function cuando(iso: string): string {
 }
 
 /**
- * Ajustes › «Tu casa»: join the shared home of Glaux, Kosmia and Elysium (over the internet, not
+ * Ajustes › «Tu casa»: join the shared home of Glaux, Ethia and Elysium (over the internet, not
  * only the home Wi-Fi). After each workout the gym habit is marked there.
  */
 export function EcoCard() {
@@ -64,7 +64,7 @@ export function EcoCard() {
   };
 
   const leave = () => {
-    Alert.alert('Salir de la casa', 'Glaux y Kosmia dejarán de enterarse de tus entrenos. Para volver, pide un código nuevo en Glaux.', [
+    Alert.alert('Salir de la casa', 'Glaux y Ethia dejarán de enterarse de tus entrenos. Para volver, pide un código nuevo en Glaux.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Salir',
@@ -89,7 +89,7 @@ export function EcoCard() {
           <View style={{ flex: 1, gap: 1 }}>
             <ThemedText type="smallBold">Unirse a tu casa</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Al terminar un entreno se marca el gimnasio en Glaux y en Kosmia, estés donde estés.
+              Al terminar un entreno se marca el gimnasio en Glaux y en Ethia, estés donde estés.
             </ThemedText>
           </View>
         </View>

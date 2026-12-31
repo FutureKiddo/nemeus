@@ -11,7 +11,7 @@ import {
   cabeceras,
   encolar,
   eventosDeEntrenos,
-  hayKosmiaEn,
+  hayEthiaEn,
   hayQueCambiarTipo,
   limpiarCodigo,
   mensajeDeError,
@@ -149,14 +149,14 @@ export function syncEco(db: SQLiteDatabase): Promise<void> {
       // round; the server's bridge copies everything between the two names meanwhile.
       if (hayQueCambiarTipo(hola)) await rpc(db, 'eco_cambiar_tipo', { nuevo: ECO_TIPO }).catch(() => {});
 
-      // Is there a Kosmia in the house? (only then can events go to 'kosmia')
+      // Is there an Ethia in the house? (only then can events go to it)
       const ap = await pedir('GET', '/rest/v1/eco_aparatos?select=tipo', undefined, await sesion(db));
-      const hayKosmia = ap.status >= 200 && ap.status < 300 ? hayKosmiaEn(JSON.parse(ap.texto) as { tipo?: string }[]) : false;
+      const hayEthia = ap.status >= 200 && ap.status < 300 ? hayEthiaEn(JSON.parse(ap.texto) as { tipo?: string }[]) : false;
 
       // What is owed for the last days' workouts
       const enviados = JSON.parse((await getSetting(db, K.enviados)) || '[]') as string[];
       const entrenos = (await getAllWorkouts(db)).map((w) => ({ date: w.date, status: w.status, durationSeconds: w.durationSeconds }));
-      const { eventos, fechas } = eventosDeEntrenos(entrenos, enviados, todayISO(), hayKosmia);
+      const { eventos, fechas } = eventosDeEntrenos(entrenos, enviados, todayISO(), hayEthia);
       let cola = normalizarCola(leerJson((await getSetting(db, K.cola)) || '[]'));
       cola = encolar(cola, eventos);
       await setSetting(db, K.cola, JSON.stringify(cola));

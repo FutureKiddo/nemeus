@@ -19,7 +19,7 @@ Todo se guarda en el móvil, en una base SQLite local. No necesita cuenta ni int
 - **Widget** «Entrenamiento de hoy», modo No molestar mientras entrenas y copia automática semanal.
 - **Conexiones:**
   - con Elysium en el PC, por la Wi-Fi de casa: calendario, racha y widget;
-  - con Tu casa, el ecosistema común: marca «Ir al gym» en Glaux y en Kosmia.
+  - con Tu casa, el ecosistema común: marca «Ir al gym» en Glaux y en Ethia.
 - **Diseños:** Nemeus (por defecto), Suizo, Expresivo, Neón, Bento y Revista, en claro u oscuro.
 
 ## Desarrollo
@@ -42,7 +42,7 @@ El APK de Android se compila en local con Gradle (`android/`), solo para arm64. 
 
 ## Licencia
 
-Código abierto bajo la [GPL-3.0](LICENSE). La plantilla de Expo de la que salió el proyecto tiene su propia licencia MIT, en [LICENCIA-PLANTILLA-EXPO.txt](LICENCIA-PLANTILLA-EXPO.txt). Es parte de la familia Elysium: [Elysium](https://futurekiddo.github.io/elysium/), [Elysium para Android](https://futurekiddo.github.io/elysium-movil/), [Apolus](https://futurekiddo.github.io/apolus/), [Glaux](https://futurekiddo.github.io/glaux/), [Kosmia](https://futurekiddo.github.io/kosmia/), [Nemeus](https://futurekiddo.github.io/nemeus/) e [Iridia](https://futurekiddo.github.io/iridia/).
+Código abierto bajo la [GPL-3.0](LICENSE). La plantilla de Expo de la que salió el proyecto tiene su propia licencia MIT, en [LICENCIA-PLANTILLA-EXPO.txt](LICENCIA-PLANTILLA-EXPO.txt). Es parte de la familia Elysium: [Elysium](https://futurekiddo.github.io/elysium/), [Elysium para Android](https://futurekiddo.github.io/elysium-movil/), [Apolus](https://futurekiddo.github.io/apolus/), [Glaux](https://futurekiddo.github.io/glaux/), [Ethia](https://futurekiddo.github.io/ethia/), [Nemeus](https://futurekiddo.github.io/nemeus/), [Argeus](https://futurekiddo.github.io/argeus/) y [Graphis](https://futurekiddo.github.io/graphis/).
 
 Las imágenes griegas de la página web (carpeta `docs/`) son de Wikimedia Commons y del Metropolitan Museum of Art; su autor y su licencia salen al pie de la página.
 

@@ -145,7 +145,7 @@
     setInterval(() => { if (!marcha) pintar(); }, 15000);   // la hora de «acabas a las» sigue al reloj
   }
 
-  /* ---------------------------------------------------------------- Kosmia · Hoy */
+  /* ---------------------------------------------------------------- Ethia · Hoy */
   const hoy = $('[data-fragmento="hoy"]');
   if (hoy) {
     const lista = $('[data-lista]', hoy), entrada = $('input', hoy), lee = $('[data-lee]', hoy);
@@ -256,7 +256,7 @@
     cuandoSeVea(desc, () => { arrancar(); pintar(); });
   }
 
-  /* ---------------------------------------------------------------- Iridia · Visor */
+  /* ---------------------------------------------------------------- Argeus · Visor */
   const visor = $('[data-fragmento="visor"]');
   if (visor) {
     const looks = {
@@ -337,5 +337,186 @@
     const vol = $('input[type="range"]', suena), volN = $('[data-vol]', suena);
     vol.addEventListener('input', () => { volN.textContent = vol.value; });
     pintar(); requestAnimationFrame(latido);
+  }
+
+  /* ---------------------------------------------------------------- Graphis · Hoja */
+  const hoja = $('[data-fragmento="lienzo"]');
+  if (hoja) {
+    // Lo que hace cada herramienta. El color sale del botón (data-color), para tenerlo en un solo sitio.
+    const HERR = {
+      pluma: { nombre: 'Pluma', ancho: 2.6, op: 1, dice: 'el trazo se afina cuando vas deprisa, como la tinta.' },
+      lapiz: { nombre: 'Lápiz', ancho: 1.5, op: .8, dice: 'fino y gris, para bocetos y apuntes rápidos.' },
+      pincel: { nombre: 'Pincel', ancho: 10, op: .9, dice: 'ancho y suave; con un lápiz de pantalla, apretar lo carga más.' },
+      caligrafia: { nombre: 'Caligrafía', ancho: 7, op: 1, dice: 'punta plana: gruesa en un sentido y fina en el otro.' },
+      rotulador: { nombre: 'Rotulador', ancho: 4, op: 1, dice: 'firme y del mismo grosor de principio a fin.' },
+      subrayador: { nombre: 'Subrayador', ancho: 18, op: .45, mezcla: 'multiply', dice: 'ancho y transparente, para marcar lo importante.' },
+      goma: { nombre: 'Goma', ancho: 22, op: 1, dice: 'borra lo que toques.' }
+    };
+    const W = 400, H = 300;                       // todo se dibuja en una hoja de 400 × 300 y se escala
+    const caja = $('.gl-hoja', hoja), lienzo = $('[data-hoja]', hoja), capa = $('[data-trazo]', hoja), lee = $('[data-lee]', hoja);
+    const c1 = lienzo.getContext('2d'), c2 = capa.getContext('2d');
+    const botones = $$('[data-herr]', hoja);
+    botones.forEach(b => { HERR[b.dataset.herr].color = b.dataset.color || '#000'; });
+    let herr = 'pluma', atras = [], trazo = null, dedo = null, muestra = null, ancho = 0;
+
+    const limpiar = c => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
+    const medir = () => {
+      const r = caja.getBoundingClientRect();
+      if (!r.width || Math.abs(r.width - ancho) < 0.5) return;
+      const viejo = document.createElement('canvas');
+      viejo.width = lienzo.width; viejo.height = lienzo.height;
+      if (lienzo.width) viejo.getContext('2d').drawImage(lienzo, 0, 0);
+      const dpr = Math.min(2, window.devicePixelRatio || 1), k = r.width / W;
+      for (const c of [lienzo, capa]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.width * H / W * dpr); }
+      if (viejo.width) c1.drawImage(viejo, 0, 0, lienzo.width, lienzo.height);
+      for (const c of [c1, c2]) c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+      caja.style.setProperty('--paso', (32 * k) + 'px');
+      ancho = r.width; atras = [];
+    };
+
+    const anchoDe = (h, p, v) => {                // v: lo deprisa que va, en unidades por ms
+      if (h === HERR.pluma) return h.ancho * Math.max(.45, Math.min(1.5, 1.35 - v * .55)) * (p.pen ? .5 + p.pres : 1);
+      if (h === HERR.pincel) return h.ancho * (p.pen ? .35 + p.pres * 1.3 : Math.max(.55, Math.min(1.25, 1.2 - v * .35)));
+      if (h === HERR.lapiz) return h.ancho * (p.pen ? .6 + p.pres * .8 : 1);
+      return h.ancho;
+    };
+    const PUNTA = { x: Math.cos(-Math.PI / 4), y: Math.sin(-Math.PI / 4) };   // la punta plana de la caligrafía, a 45°
+    const segmento = (ctx, h, a, b, w) => {
+      ctx.strokeStyle = ctx.fillStyle = h.color;
+      if (h === HERR.caligrafia) {
+        const nx = PUNTA.x * h.ancho / 2, ny = PUNTA.y * h.ancho / 2;
+        ctx.beginPath(); ctx.moveTo(a.x + nx, a.y + ny); ctx.lineTo(b.x + nx, b.y + ny); ctx.lineTo(b.x - nx, b.y - ny); ctx.lineTo(a.x - nx, a.y - ny);
+        ctx.closePath(); ctx.fill();
+        ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        return;
+      }
+      ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + (a.x === b.x && a.y === b.y ? .01 : 0), b.y); ctx.stroke();
+    };
+    const tramo = (t, ini, ctrl, fin, wa, wb) => {    // una curva suave de un punto medio al siguiente
+      const ctx = t.h === HERR.goma ? c1 : c2;
+      ctx.save();
+      if (t.h === HERR.goma) ctx.globalCompositeOperation = 'destination-out';
+      const largo = Math.hypot(ctrl.x - ini.x, ctrl.y - ini.y) + Math.hypot(fin.x - ctrl.x, fin.y - ctrl.y);
+      const n = Math.max(1, Math.ceil(largo / 1.2));
+      let a = ini;
+      for (let i = 1; i <= n; i++) {
+        const s = i / n, r = 1 - s;
+        const b = { x: r * r * ini.x + 2 * r * s * ctrl.x + s * s * fin.x, y: r * r * ini.y + 2 * r * s * ctrl.y + s * s * fin.y };
+        segmento(ctx, t.h, a, b, wa + (wb - wa) * s);
+        a = b;
+      }
+      ctx.restore();
+    };
+    const medio = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+    const empezar = (id, p) => {
+      const h = HERR[id];
+      if (h !== HERR.goma) { capa.style.opacity = h.op; capa.style.mixBlendMode = h.mezcla || 'normal'; limpiar(c2); }
+      trazo = { h, pts: [p], w: anchoDe(h, p, 0) };
+      tramo(trazo, p, p, p, trazo.w, trazo.w);
+    };
+    const seguir = p => {
+      const t = trazo, pts = t.pts, ult = pts[pts.length - 1];
+      const d = Math.hypot(p.x - ult.x, p.y - ult.y);
+      if (d < .4) return;
+      const w = t.w * .6 + anchoDe(t.h, p, d / Math.max(1, p.t - ult.t)) * .4;
+      pts.push(p);
+      const n = pts.length;
+      tramo(t, n > 2 ? medio(pts[n - 3], pts[n - 2]) : pts[0], pts[n - 2], medio(pts[n - 2], pts[n - 1]), t.w, w);
+      t.w = w;
+    };
+    const acabar = () => {
+      const t = trazo;
+      if (!t) return;
+      trazo = null;
+      const n = t.pts.length;
+      if (n > 1) tramo(t, medio(t.pts[n - 2], t.pts[n - 1]), t.pts[n - 1], t.pts[n - 1], t.w, t.w);
+      if (t.h === HERR.goma) return;
+      c1.save(); c1.setTransform(1, 0, 0, 1, 0, 0);
+      c1.globalAlpha = t.h.op; c1.globalCompositeOperation = t.h.mezcla || 'source-over';
+      c1.drawImage(capa, 0, 0); c1.restore();
+      limpiar(c2);
+    };
+    const guardar = () => { atras.push(c1.getImageData(0, 0, lienzo.width, lienzo.height)); if (atras.length > 12) atras.shift(); };
+
+    /* la nota de ejemplo: «F = m · a» y un plano inclinado, que se escribe sola al verla */
+    const arco = Array.from({ length: 13 }, (_, i) => { const a = (-40 - i * 30) * Math.PI / 180; return [165 + 8 * Math.cos(a), 56 + 8 * Math.sin(a)]; });
+    const EJEMPLO = [
+      ['caligrafia', [[44, 36], [44, 64]]], ['caligrafia', [[44, 36], [64, 36]]], ['caligrafia', [[44, 50], [59, 50]]],
+      ['caligrafia', [[78, 46], [96, 46]]], ['caligrafia', [[78, 56], [96, 56]]],
+      ['caligrafia', [[110, 64], [110, 48], [113, 45], [117, 46], [120, 51], [121, 64]]],
+      ['caligrafia', [[121, 52], [124, 46], [128, 45], [132, 49], [133, 64]]],
+      ['caligrafia', [[147, 54], [148, 54.6]]],
+      ['caligrafia', arco], ['caligrafia', [[173, 46], [173, 64]]],
+      ['subrayador', [[38, 58], [110, 57], [182, 58]]],
+      ['lapiz', [[222, 226], [362, 226], [362, 152], [222, 226]]],
+      ['lapiz', [[278.7, 196], [305.3, 182], [291.3, 155.5], [264.7, 169.5], [278.7, 196]]],
+      ['rotulador', [[285, 176], [285, 218]]], ['rotulador', [[279, 210], [285, 218], [291, 210]]],
+      ['pluma', [[301.6, 174.9], [337, 156]]], ['pluma', [[327.6, 155.3], [337, 156], [332.2, 164.1]]],
+      ['pluma', [[351, 140], [347, 136.5], [342.5, 138], [341.5, 143], [345, 146], [349.5, 144], [351, 140], [351, 147]]],
+      ['pincel', [[200, 50], [207, 58], [224, 34]]]
+    ].map(([id, ps]) => {                          // cada trazo, en puntos cada 2 unidades
+      const pts = [];
+      for (let i = 1; i < ps.length; i++) {
+        const [ax, ay] = ps[i - 1], [bx, by] = ps[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
+        for (let j = i === 1 ? 0 : 1; j <= n; j++) pts.push({ x: ax + (bx - ax) * j / n, y: ay + (by - ay) * j / n });
+      }
+      return { id, pts };
+    });
+    const escribirEjemplo = () => {
+      let i = 0, j = 0, reloj = 0;
+      const paso = cuantos => {                    // sigue escribiendo [cuantos] puntos; false cuando acaba
+        while (cuantos-- > 0) {
+          const s = EJEMPLO[i];
+          if (!s) return false;
+          const p = { ...s.pts[j], t: (reloj += 7), pen: false, pres: .5 };
+          if (j === 0) empezar(s.id, p); else seguir(p);
+          if (++j >= s.pts.length) { acabar(); i++; j = 0; }
+        }
+        return true;
+      };
+      if (reducido) { paso(Infinity); return; }
+      muestra = { terminar: () => { paso(Infinity); muestra = null; } };
+      const latido = () => { if (!muestra) return; if (paso(9)) requestAnimationFrame(latido); else muestra = null; };
+      requestAnimationFrame(latido);
+    };
+
+    const elegir = id => {
+      herr = id;
+      botones.forEach(b => b.setAttribute('aria-pressed', b.dataset.herr === id ? 'true' : 'false'));
+      lee.textContent = `${HERR[id].nombre} · ${HERR[id].dice}`;
+    };
+    botones.forEach(b => b.addEventListener('click', () => elegir(b.dataset.herr)));
+    $$('[data-fondo]', hoja).forEach(b => b.addEventListener('click', () => {
+      caja.dataset.fondo = b.dataset.fondo;
+      $$('[data-fondo]', hoja).forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    }));
+    $('[data-accion="deshacer"]', hoja).addEventListener('click', () => { if (muestra) muestra.terminar(); if (atras.length) c1.putImageData(atras.pop(), 0, 0); });
+    $('[data-accion="borrar"]', hoja).addEventListener('click', () => { if (muestra) muestra.terminar(); guardar(); limpiar(c1); });
+
+    const aPunto = e => {
+      const r = lienzo.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, t: e.timeStamp, pen: e.pointerType === 'pen', pres: e.pressure || .5 };
+    };
+    caja.addEventListener('pointerdown', e => {
+      if (dedo !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (muestra) muestra.terminar();
+      e.preventDefault();
+      dedo = e.pointerId; caja.setPointerCapture(dedo);
+      guardar(); empezar(herr, aPunto(e));
+    });
+    caja.addEventListener('pointermove', e => {
+      if (e.pointerId !== dedo || !trazo) return;
+      for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) seguir(aPunto(ev));
+    });
+    const soltar = e => { if (e.pointerId !== dedo) return; acabar(); dedo = null; };
+    caja.addEventListener('pointerup', soltar);
+    caja.addEventListener('pointercancel', soltar);
+
+    medir();
+    new ResizeObserver(medir).observe(caja);
+    elegir('pluma');
+    cuandoSeVea(hoja, escribirEjemplo);
   }
 })();

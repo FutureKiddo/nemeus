@@ -50,7 +50,7 @@ prueba('entrenos terminados de los últimos días → hábito hecho en Glaux', (
   assert.equal(eventos.length, 2);
   assert.deepEqual(eventos[1], { para: 'glaux', tipo: 'habito.hecho', datos: { icono: 'gimnasio', buscar: 'gimnasio', fecha: '2026-12-23', hecho: true } });
 });
-prueba('con Kosmia en casa también va a Kosmia, con los minutos', () => {
+prueba('con Ethia en casa también va a Ethia (tipo kosmia), con los minutos', () => {
   const { eventos } = eco.eventosDeEntrenos([{ date: '2026-12-23', status: 'completed', durationSeconds: 3900 }], [], '2026-12-23', true);
   assert.equal(eventos.length, 2);
   assert.equal(eventos[1].para, 'kosmia');
@@ -71,9 +71,10 @@ prueba('la cola guarda como mucho 50 y los enviados 30', () => {
   assert.equal(env.length, 30);
   assert.equal(env.at(-1), '2026-12-01');
 });
-prueba('Kosmia en la lista de aparatos', () => {
-  assert.equal(eco.hayKosmiaEn([{ tipo: 'glaux' }, { tipo: 'kosmia' }]), true);
-  assert.equal(eco.hayKosmiaEn([{ tipo: 'nemeus' }]), false);
+prueba('Ethia en la lista de aparatos (sigue con el tipo kosmia)', () => {
+  assert.equal(eco.ECO_TIPO_ETHIA, 'kosmia');
+  assert.equal(eco.hayEthiaEn([{ tipo: 'glaux' }, { tipo: 'kosmia' }]), true);
+  assert.equal(eco.hayEthiaEn([{ tipo: 'nemeus' }]), false);
 });
 prueba('nombres nuevos: tipo nemeus y clave nemeus.estado, nunca los viejos', () => {
   assert.equal(eco.ECO_TIPO, 'nemeus');

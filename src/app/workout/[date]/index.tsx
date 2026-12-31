@@ -201,7 +201,7 @@ export default function WorkoutScreen() {
       syncWidget(db);
       // Elysium on the PC: calendar, streak widget and Glaux's "Ir al gym" (home Wi-Fi only; else later).
       syncToElysium(db).catch(() => {});
-      // The shared «casa» (Supabase): marks the gym habit in Glaux and Kosmia (if linked).
+      // The shared «casa» (Supabase): marks the gym habit in Glaux and Ethia (if linked).
       syncEco(db).catch(() => {});
       await cancelWorkoutNotification().catch(() => {});
       router.replace(`/workout/summary/${date}`);
